@@ -1,0 +1,46 @@
+{
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Twiggy Genie — Production-quality MCP food ordering platform with deterministic guardrails, transactional checkout, order lifecycle simulator, and streaming web agent.",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@twiggy/shared && npm run build --workspace=@twiggy/policy && npm run build --workspace=@twiggy/database && npm run build --workspace=@twiggy/commerce && npm run build --workspace=@twiggy/mcp && npm run build --workspace=@twiggy/agent && npm run build --workspace=@twiggy/evaluation && npm run build --workspace=@twiggy/api && npm run build --workspace=@twiggy/web",
+    "typecheck": "tsc -b tsconfig.json --noEmit",
+    "lint": "eslint apps packages scripts tests --ext .ts,.tsx --max-warnings=0",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:security": "vitest run tests/security",
+    "test:integration": "vitest run tests/integration",
+    "test:mcp": "vitest run tests/mcp",
+    "db:generate": "npm run generate --workspace=@twiggy/database",
+    "db:migrate": "npm run migrate --workspace=@twiggy/database",
+    "db:migrate:deploy": "npm run migrate:deploy --workspace=@twiggy/database",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:local": "tsx scripts/start-pglite.ts",
+    "eval": "tsx scripts/evaluate.ts",
+    "dev:api": "npm run dev --workspace=@twiggy/api",
+    "dev:mcp": "npm run dev --workspace=@twiggy/mcp",
+    "dev:web": "npm run dev --workspace=@twiggy/web",
+    "dev": "node scripts/dev.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4",
+    "@types/node": "^22.10.0",
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "dotenv": "^16.4.7",
+    "eslint": "^8.57.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
