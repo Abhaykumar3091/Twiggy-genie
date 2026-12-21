@@ -61,7 +61,7 @@ DATABASE_URL="postgresql://DB_USER:DB_PASSWORD@YOUR-NEON-DIRECT-HOST.neon.tech/t
 - **Root Directory**: repository root
 - **Build Command**:
   ```bash
-  npm ci && npm run db:generate && npm run build --workspace=@twiggy/shared && npm run build --workspace=@twiggy/policy && npm run build --workspace=@twiggy/database && npm run build --workspace=@twiggy/commerce && npm run build --workspace=@twiggy/agent && npm run build --workspace=@twiggy/api
+  npm ci --include=dev && npm run db:generate && npm run build --workspace=@twiggy/shared && npm run build --workspace=@twiggy/policy && npm run build --workspace=@twiggy/database && npm run build --workspace=@twiggy/commerce && npm run build --workspace=@twiggy/mcp && npm run build --workspace=@twiggy/agent && npm run build --workspace=@twiggy/api
   ```
 - **Start Command**:
   ```bash
@@ -97,7 +97,7 @@ DATABASE_URL="postgresql://DB_USER:DB_PASSWORD@YOUR-NEON-DIRECT-HOST.neon.tech/t
 - **Root Directory**: repository root
 - **Build Command**:
   ```bash
-  npm ci && npm run db:generate && npm run build --workspace=@twiggy/shared && npm run build --workspace=@twiggy/policy && npm run build --workspace=@twiggy/database && npm run build --workspace=@twiggy/commerce && npm run build --workspace=@twiggy/mcp
+  npm ci --include=dev && npm run db:generate && npm run build --workspace=@twiggy/shared && npm run build --workspace=@twiggy/policy && npm run build --workspace=@twiggy/database && npm run build --workspace=@twiggy/commerce && npm run build --workspace=@twiggy/mcp
   ```
 - **Start Command**:
   ```bash
