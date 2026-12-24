@@ -297,6 +297,26 @@ Deploy services independently (all state lives in PostgreSQL):
 3. **MCP Server (`apps/mcp`)**: Deploy behind **HTTPS** (required by remote MCP clients). Configure `DATABASE_URL`, `JWT_SECRET` (must match `apps/api`).
 4. **Genie Web App (`apps/web`)**: Deploy to Vercel or Node container with `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_MCP_URL` pointing to your HTTPS URLs.
 
+## Feature Status
+
+| Requirement | Status | Notes |
+| --- | --- | --- |
+| **M1 Auth & Profile** (signup, login, logout, diet, allergens, budget, isolation) | Complete | scrypt hashing, HMAC-SHA256 JWT with `tokenVersion` revocation, per-user isolation |
+| **M2 Commerce API** (filters, ETA, menus, cart, closed-restaurant rules, lifecycle simulator) | Complete | Fastify + Prisma/PostgreSQL, DB-backed `OrderSimulator` (`PLACED → DELIVERED`) |
+| **M3 MCP Server** (Streamable HTTP `POST /mcp`, 8 Zod tools, Bearer auth, confirmation flow) | Complete (Live) | Verified with `@modelcontextprotocol/sdk` client + live `401`/`503` auth error handling |
+| **M4 Genie Agent** (multi-turn edits, clarifying questions, preview before ordering) | Complete (Deterministic Mode Live) | Live LLM mode (`@ai-sdk/openai`) implemented; runs deterministic planner without `LLM_API_KEY` |
+| **M5 Guardrails in code** (allergens, diet/Jain, ₹2,000 threshold, prompt-injection defense) | Complete | Pure deterministic engine in `packages/policy`, enforced on all mutations |
+| **M6 Evaluation harness** (reproducible script, honest metrics) | Complete | 40/40 intents passed, 0 violations, 4/4 security probes (`eval-results/latest.json`) |
+| **G1 Streaming chat + tool-call trace** | Complete (Live) | SSE streaming on `/api/agent/chat` with collapsible tool-call trace UI |
+| **G2 Preference memory** | Complete | `getUsualOrder` from past delivered orders |
+| **G3 Live order tracking in chat** | Complete (Live) | SSE stream on `/api/orders/:id/stream` |
+
+## AI Usage Log
+
+- **Tools used:** Antigravity (AI coding assistant) for scaffolding, debugging, deployment troubleshooting, regression test authoring, and documentation review.
+- **How AI output was verified:** All generated and edited code was reviewed against repository contracts, checked with strict `tsc -b --noEmit`, ESLint (`--max-warnings=0`), full monorepo production builds, **25/25** Vitest tests (unit, adversarial security, integration, and live MCP protocol), **40/40** end-to-end deterministic evaluations, and live HTTP checks against Neon, Render, and Vercel.
+- **Key manual/review catches:** Fixed the `"no peanuts"` regex misclassification in `packages/agent/src/intent.ts`, fixed MCP auth backend errors returning `503` without leaking internal details, repaired Render `NODE_ENV=production` build commands (`npm ci --include=dev` + building `@twiggy/mcp` before `@twiggy/agent`), and verified `POST /api/eval/token` + authenticated `POST /mcp` live.
+
 ## Known Limitations
 
 - Live LLM evaluation requires supplying `LLM_API_KEY` (OpenAI-compatible endpoint).
