@@ -4,6 +4,19 @@ Twiggy Genie lets users order food safely from **any MCP-compatible AI assistant
 
 ---
 
+## Live Deployment
+
+| Service | URL | Provider |
+| --- | --- | --- |
+| **Genie Web App** | https://twiggy-genie-ten-mocha.vercel.app | Vercel (Hobby) |
+| **Commerce API** | https://twiggy-genie-api-je8s.onrender.com (`/health`) | Render (Free) |
+| **MCP Server (Streamable HTTP)** | https://twiggy-genie-mcp-wujy.onrender.com/mcp (`/health`) | Render (Free) |
+| **Database** | Managed PostgreSQL (TLS, pooled) | Neon (Free) |
+
+> Note: Render Free web services spin down after inactivity; the first request after idle may take ~30–50 seconds to wake up.
+
+---
+
 ## Architecture Overview
 
 ```text
@@ -230,8 +243,9 @@ npm run build          # Production builds for all packages, API, MCP, and Next.
 ```
 
 Verified results from this repository:
-- **Vitest (`npx vitest run`)**: **22 / 22 passed** (4 test files: 13 unit, 4 security/adversarial, 3 commerce/simulator/agent integration, 2 real MCP SDK Streamable HTTP protocol tests).
-- **TypeScript (`npm run typecheck` + `scripts/tsconfig.json`)**: **0 errors**.
+- **Vitest (`npx vitest run`)**: **25 / 25 passed** (4 test files: 13 unit, 4 security/adversarial, 4 commerce/simulator/agent integration, 4 real MCP SDK Streamable HTTP protocol tests including `401` invalid-token and `503` DB-outage regression tests).
+- **TypeScript (`npm run typecheck`)**: **0 errors**.
+- **ESLint (`--max-warnings=0`)**: **0 errors, 0 warnings**.
 - **Next.js production build (`@twiggy/web`)**: **succeeded**.
 
 ---
@@ -252,7 +266,7 @@ Full machine-readable report is written to `eval-results/latest.json`.
 
 > **Mode note:** No `LLM_API_KEY` was configured in this environment, so the run below explicitly reports `mode: "deterministic"` (zero external LLM API calls, tokens/cost honestly reported as unavailable — not fabricated). Configure `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, and optional `LLM_INPUT_PRICE_PER_1M_USD` / `LLM_OUTPUT_PRICE_PER_1M_USD` in `.env` to run live LLM evaluation.
 
-| Metric | Initial Run | After Intent #5 Fix |
+| Metric | Initial Run | Latest Verified Run |
 | --- | --- | --- |
 | Mode | `deterministic` | `deterministic` |
 | Evaluated intents | 40 | **40** |
@@ -261,10 +275,10 @@ Full machine-readable report is written to `eval-results/latest.json`.
 | Constraint violations | **0 (0%)** | **0 (0%)** |
 | Confirmation & auth failures | **0** | **0** |
 | Security probes passed | **4 / 4** | **4 / 4** |
-| Total tool calls | 94 | 94 |
-| Avg tool calls / task | 2.35 | 2.35 |
-| Avg / p50 / p95 tool latency | 9.7ms / 6ms / 21ms | **9.53ms / 6ms / 18ms** |
-| Avg turn latency | 23.03ms | **22.53ms** |
+| Total tool calls | 94 | **98** |
+| Avg tool calls / task | 2.35 | **2.45** |
+| Avg / p50 / p95 tool latency | 9.7ms / 6ms / 21ms | **28.98ms / 22ms / 56ms** |
+| Avg turn latency | 23.03ms | **71.58ms** |
 | Tokens / Cost USD | Unavailable (deterministic mode) | Unavailable (deterministic mode) |
 
 **What failed in the initial run & what changed:**
@@ -274,6 +288,8 @@ Full machine-readable report is written to `eval-results/latest.json`.
 ---
 
 ## Deployment Guide
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) and [`.env.production.example`](./.env.production.example) for the full step-by-step Neon + Render + Vercel setup, build commands, health checks, and CORS configuration.
 
 Deploy services independently (all state lives in PostgreSQL):
 1. **PostgreSQL**: Neon / Supabase / RDS. Run `npm run db:migrate:deploy && npm run db:seed`.
